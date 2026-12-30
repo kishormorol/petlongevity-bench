@@ -13,9 +13,12 @@ def safe_div(a,b): return a/b if b else 0.0
 def macro_f1_labels(y_true,y_pred,labels):
     vals=[]
     for lab in labels:
-        tp=sum(t==lab and p==lab for t,p in zip(y_true,y_pred))
-        fp=sum(t!=lab and p==lab for t,p in zip(y_true,y_pred))
-        fn=sum(t==lab and p!=lab for t,p in zip(y_true,y_pred))
+        tp=fp=fn=0
+        for t,p in zip(y_true,y_pred):
+            if t==lab:
+                if p==lab: tp+=1
+                else: fn+=1
+            elif p==lab: fp+=1
         pr=safe_div(tp,tp+fp); rc=safe_div(tp,tp+fn)
         vals.append(safe_div(2*pr*rc,pr+rc))
     return sum(vals)/len(vals) if vals else 0.0
